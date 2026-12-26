@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2ea043">
+<title>Vee Pet — 100 уровней</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:linear-gradient(180deg,#8fd9f5 0%,#b9ecd8 55%,#7ec850 55%,#5cae3b 100%);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative}
+/* ---------- шапка ---------- */
+#topbar{display:flex;align-items:center;gap:8px;padding:10px 12px;flex:0 0 auto}
+.badge{background:rgba(255,255,255,.92);border-radius:16px;padding:5px 12px;font-weight:700;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.15);white-space:nowrap}
+#topbar .grow{flex:1}
+.hbtn{width:40px;height:40px;border:none;border-radius:12px;background:rgba(255,255,255,.92);font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:pointer}
+/* ---------- сцена Ви ---------- */
+#petStage{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:0;padding-bottom:0}
+#pet{position:relative;width:210px;height:280px;cursor:pointer;z-index:3}
+#petWrap{position:absolute;inset:0;transform-origin:50% 100%}
+#petWrap.shake{animation:shk .5s}
+#petWrap.hop{animation:hop .35s}
+#petWrap.chew{animation:chew 1s}
+@keyframes shk{0%,100%{transform:translateX(0)}15%{transform:translateX(-6px) rotate(-2deg)}30%{transform:translateX(6px) rotate(2deg)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px)}}
+@keyframes chew{0%,100%{transform:scale(1,1)}25%{transform:scale(1.06,.92)}50%{transform:scale(.95,1.05)}}
+/* антенны */
+.ant{position:absolute;top:-26px;width:5px;height:34px;background:linear-gradient(90deg,#2a7a2a,#4caf50);border-radius:4px}
+.ant::after{content:'';position:absolute;top:-16px;left:-6px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b6ff8f,#4caf50 70%);box-shadow:0 0 10px rgba(120,255,120,.8);animation:ball 2s infinite}
+.antL{left:34px;transform:rotate(-14deg)}.antR{right:34px;transform:rotate(14deg)}
+@keyframes ball{0%,100%{box-shadow:0 0 8px rgba(120,255,120,.6)}50%{box-shadow:0 0 16px rgba(150,255,120,1)}}
+/* голова-телевизор */
+#head{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:150px;height:118px;background:linear-gradient(160deg,#4a505c,#181b22);border-radius:22px;box-shadow:inset 0 3px 4px rgba(255,255,255,.25),0 8px 14px rgba(0,0,0,.35)}
+#head .dial{position:absolute;top:12px;left:14px;width:10px;height:10px;border-radius:50%;background:#e5484d;box-shadow:0 0 6px #e5484d}
+#head .grill{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:70px;height:8px;background:repeating-linear-gradient(90deg,#3a3f4a 0 6px,#181b22 6px 12px);border-radius:4px}
+#screen{position:absolute;inset:12px;background:radial-gradient(circle at 35% 30%,#1c4a52,#0b1a24 75%);border-radius:14px;overflow:hidden;box-shadow:inset 0 0 18px rgba(0,255,180,.25)}
+#screen::after{content:'';position:absolute;top:-30%;left:-20%;width:60%;height:70%;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent 60%);transform:rotate(20deg)}
+.eye{position:absolute;top:34px;width:24px;height:24px;background:#fff;border-radius:50%;overflow:hidden}
+.eyeL{left:16px}.eyeR{right:16px}
+.eye .lid{position:absolute;inset:0;background:#0b1a24;transform-origin:top;transform:scaleY(0);transition:transform .12s}
+#pet.blink .lid{transform:scaleY(1)}
+.pupil{position:absolute;top:7px;left:7px;width:11px;height:11px;background:#0c3f5e;border-radius:50%;transition:transform .15s;box-shadow:inset 1px 1px 2px rgba(0,0,0,.4)}
+.pupil::after{content:'';position:absolute;top:1px;left:2px;width:4px;height:4px;background:#fff;border-radius:50%}
+#mouth{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:34px;height:8px;border-bottom:4px solid #67e8f9;border-radius:0 0 50% 50%;transition:.2s}
+#pet.grumpy #mouth{border:none;border-top:4px solid #94e2b5;border-radius:50% 50% 0 0;width:26px}
+#pet.sad #mouth{transform:translateX(-50%) rotate(6deg)}
+/* тело */
+#body{position:absolute;top:112px;left:50%;transform:translateX(-50%);width:132px;height:104px;background:linear-gradient(170deg,#79e07a,#2ea043);border-radius:48% 48% 44% 44%;box-shadow:inset 0 6px 8px rgba(255,255,255,.35),0 10px 14px rgba(0,0,0,.28)}
+#belly{position:absolute;top:20px;left:26px;width:80px;height:64px;background:radial-gradient(circle,#d4f7c6,#a8e89a);border-radius:50%}
+#bowtie{position:absolute;top:104px;left:50%;transform:translateX(-50%);width:44px;height:16px;z-index:2}
+#bowtie::before,#bowtie::after{content:'';position:absolute;top:0;width:20px;height:16px;background:#e5484d;border-radius:4px}
+#bowtie::before{left:0;clip-path:polygon(0 0,100% 50%,0 100%)}
+#bowtie::after{right:0;clip-path:polygon(100% 0,0 50%,100% 100%)}
+.arm{position:absolute;width:26px;height:44px;background:linear-gradient(#79e07a,#2ea043);border-radius:14px;transform-origin:top center;z-index:-1}
+.armL{top:120px;left:24px;transform:rotate(24deg);animation:wave 2.6s infinite}
+.armR{top:120px;right:24px;transform:rotate(-24deg)}
+@keyframes wave{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-6deg)}}
+#pet.sleeping .armL{animation:none;transform:rotate(70deg)}
+.leg{position:absolute;top:206px;width:34px;height:26px;background:linear-gradient(#79e07a,#2ea043);border-radius:0 0 16px 16px}
+.legL{left:52px}.legR{right:52px}
+.boot{position:absolute;top:214px;width:44px;height:20px;background:linear-gradient(#8a5a2b,#5c3a1a);border-radius:10px}
+.bootL{left:44px}.bootR{right:44px}
+/* аксессуары */
+.acc{position:absolute;font-size:34px;z-index:4;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));pointer-events:none}
+.a-hat{top:-42px;left:44px;font-size:40px}
+.a-glass{top:52px;left:50px;font-size:44px}
+.a-scarf{top:104px;left:70px;font-size:30px}
+.a-phones{top:16px;left:-14px;font-size:40px}
+.a-balloon{top:-10px;right:-30px;font-size:42px}
+.a-crown{top:-38px;left:52px;font-size:38px}
+.a-medal{top:118px;right:-8px;font-size:30px}
+.a-cape{top:100px;left:-26px;font-size:40px}
+.a-jet{top:96px;right:-34px;font-size:36px}
+.a-halo{top:-52px;left:50px;font-size:40px}
+.a-shield{top:112px;left:-10px;font-size:32px}
+.a-light{top:60px;right:-24px;font-size:38px}
+.a-cup{top:-56px;left:50px;font-size:42px}
+/* облачко */
+#bubble{position:absolute;top:-64px;left:50%;transform:translateX(-50%);max-width:250px;background:#fff;border-radius:14px;padding:8px 12px;font-size:13px;font-weight:600;line-height:1.35;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.2);z-index:9}
+#bubble::after{content:'';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff;border-bottom:none}
+#bubble.hidden{display:none}
+#zzz{position:absolute;top:40px;right:20px;font-size:34px;animation:zz 2s infinite;z-index:8}
+#zzz.hidden{display:none}
+@keyframes zz{0%,100%{opacity:.4;transform:translateY(0)}50%{opacity:1;transform:translateY(-8px)}}
+.part{position:absolute;font-size:22px;z-index:8;pointer-events:none;animation:rise 1.6s forwards}
+@keyframes rise{0%{opacity:1;transform:translateY(0) scale(.7)}100%{opacity:0;transform:translateY(-90px) scale(1.4)}}
+/* показатели */
+#stats{flex:0 0 auto;background:rgba(255,255,255,.88);border-radius:16px 16px 0 0;margin:0 10px;padding:10px 14px 4px;box-shadow:0 -4px 12px rgba(0,0,0,.12)}
+.brow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.blabel{width:84px;font-size:12.5px;font-weight:700;color:#33513a}
+.bar{flex:1;height:12px;background:#dfe8dc;border-radius:8px;overflow:hidden}
+.bar>div{height:100%;border-radius:8px;transition:width .4s;background:linear-gradient(90deg,#7bc96f,#3fa34d)}
+#barWater>div{background:linear-gradient(90deg,#6db9e8,#2a7fd4)}
+#barMood>div{background:linear-gradient(90deg,#f7c948,#e59a1c)}
+#barEnergy>div{background:linear-gradient(90deg,#b48ce8,#7d4fd4)}
+#barGas>div{background:linear-gradient(90deg,#d8e27a,#8a9a1c)}
+#gasRow,#stressRow{display:none;align-items:center;gap:8px;margin-bottom:6px}
+#gasRow.on,#stressRow.on{display:flex}
+#stressRow .blabel{color:#b3261e}
+#stressRow .bar>div{background:linear-gradient(90deg,#f0876c,#c62828)}
+/* кнопки действий */
+#actions{flex:0 0 auto;background:rgba(255,255,255,.88);margin:0 10px;padding:10px 10px 14px;border-radius:0 0 16px 16px;box-shadow:0 -2px 8px rgba(0,0,0,.1);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act{border:none;border-radius:14px;padding:10px 4px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 3px 6px rgba(0,0,0,.18)}
+.act small{display:block;font-size:10px;font-weight:500;opacity:.9;margin-top:2px}
+.act:active{transform:scale(.96)}
+.b-feed{background:linear-gradient(160deg,#f7a34c,#e07b1c)}
+.b-drink{background:linear-gradient(160deg,#5fb3ea,#2a7fd4)}
+.b-pet{background:linear-gradient(160deg,#f28cb1,#d84b7f)}
+.b-sleep{background:linear-gradient(160deg,#a58ce0,#6d43c4)}
+.b-walk{background:linear-gradient(160deg,#6fd66f,#2ea043)}
+.b-shop{background:linear-gradient(160deg,#f5d76e,#c9a227)}
+/* ---------- прогулка ---------- */
+#walk{position:absolute;inset:0;background:linear-gradient(180deg,#7ec2f2 0%,#a8e2c8 60%,#7ec850 60%);z-index:20;display:flex;flex-direction:column}
+#walk.hidden,#home2.hidden{display:none}
+#walkHud{display:flex;gap:8px;padding:10px 12px;flex:0 0 auto}
+#walkCanvas{flex:1;width:100%;min-height:0;touch-action:none}
+#walkHint{text-align:center;padding:6px;font-size:13px;font-weight:600;color:#1b4d2a;background:rgba(255,255,255,.7)}
+#walkEnd{position:absolute;inset:0;background:rgba(20,30,20,.55);display:flex;align-items:center;justify-content:center;z-index:30}
+#walkEnd.hidden{display:none}
+.endCard{background:#fff;border-radius:20px;padding:22px 26px;text-align:center;min-width:230px}
+.endCard h3{margin-bottom:8px}
+.endCard .big{font-size:26px;font-weight:800;color:#2ea043;margin:6px 0}
+/* ---------- модальные окна ---------- */
+.modal{position:fixed;inset:0;background:rgba(10,20,10,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.hidden{display:none}
+.mcard{background:#fff;border-radius:20px;padding:20px;max-width:400px;width:100%;max-height:80vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.mcard h3{margin-bottom:10px}
+.mcard p{font-size:14px;line-height:1.5;margin-bottom:10px;color:#333}
+.mrow{display:flex;gap:10px;margin-top:12px}
+.mbtn{flex:1;border:none;border-radius:12px;padding:12px;font-weight:700;font-size:14px;cursor:pointer;color:#fff}
+.m-red{background:linear-gradient(160deg,#e57373,#c62828)}
+.m-gray{background:linear-gradient(160deg,#9e9e9e,#616161)}
+.m-green{background:linear-gradient(160deg,#6fd66f,#2ea043)}
+.m-close{background:linear-gradient(160deg,#5fb3ea,#2a7fd4)}
+.cl{list-style:none}
+.cl li{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px dashed #ddd;font-size:14px}
+.cl li span:last-child{font-weight:700;color:#2ea043}
+.dlog{max-height:180px;overflow:auto;font-size:12.5px;color:#444;line-height:1.7}
+.dlog div{border-bottom:1px dotted #e5e5e5;padding:3px 2px}
+.shop-item{display:flex;align-items:center;justify-content:space-between;padding:10px 6px;border-bottom:1px solid #eee}
+.shop-item .nm{font-weight:700}
+.shop-item .fx{font-size:12px;color:#666}
+.buy{border:none;border-radius:10px;padding:8px 14px;font-weight:700;color:#fff;background:linear-gradient(160deg,#f5d76e,#c9a227);cursor:pointer;font-size:13px}
+.buy:disabled{opacity:.45}
+.recs li{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px dashed #ddd;font-size:14px}
+.recs{list-style:none}
+.recs .m{font-size:18px}
+.recs .d{margin-left:auto;color:#777;font-size:12px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="badge" id="lvlBadge">Ур. 1</div>
+    <div class="badge" id="coinBadge">🪙 20</div>
+    <div class="grow"></div>
+    <div class="badge" id="verBadge" style="opacity:.75">v5</div>
+    <button class="hbtn" id="btnSound" title="Звук">🔊</button>
+    <button class="hbtn" id="btnRecs" title="Рекорды">🏆</button>
+    <button class="hbtn" id="btnDiary" title="Дневник">📖</button>
+    <button class="hbtn" id="btnReset" title="Сброс">🗑</button>
+  </header>
+
+  <section id="home">
+    <div id="petStage">
+      <div id="bubble" class="hidden"></div>
+      <div id="pet">
+        <div id="petWrap">
+          <div class="ant antL"></div><div class="ant antR"></div>
+          <div id="head">
+            <div class="dial"></div>
+            <div id="screen">
+              <div class="eye eyeL"><div class="pupil"></div><div class="lid"></div></div>
+              <div class="eye eyeR"><div class="pupil"></div><div class="lid"></div></div>
+              <div id="mouth"></div>
+            </div>
+            <div class="grill"></div>
+          </div>
+          <div id="body"><div id="belly"></div></div>
+          <div id="bowtie"></div>
+          <div class="arm armL"></div><div class="arm armR"></div>
+          <div class="leg legL"></div><div class="leg legR"></div>
+          <div class="boot bootL"></div><div class="boot bootR"></div>
+          <div id="accBox"></div>
+        </div>
+      </div>
+      <div id="zzz" class="hidden">💤</div>
+    </div>
+
+    <div id="stats">
+      <div class="brow"><div class="blabel">🍎 Сытость</div><div class="bar" id="barHunger"><div></div></div></div>
+      <div class="brow"><div class="blabel">💧 Вода</div><div class="bar" id="barWater"><div></div></div></div>
+      <div class="brow"><div class="blabel">😊 Настроение</div><div class="bar" id="barMood"><div></div></div></div>
+      <div class="brow"><div class="blabel">⚡ Сон</div><div class="bar" id="barEnergy"><div></div></div></div>
+      <div class="brow" id="gasRow"><div class="blabel">💨 Газики</div><div class="bar" id="barGas"><div></div></div></div>
+      <div class="brow" id="stressRow"><div class="blabel">⚠️ Стресс</div><div class="bar" id="barStress"><div style="width:100%"></div></div></div>
+    </div>
+
+    <div id="actions">
+      <button class="act b-feed" id="btnFeed">🍎<small>Кормить</small></button>
+      <button class="act b-drink" id="btnDrink">💧<small>Поить</small></button>
+      <button class="act b-pet" id="btnPet">🤗<small>Потискать</small></button>
+      <button class="act b-sleep" id="btnSleep">💤<small>Спать</small></button>
+      <button class="act b-walk" id="btnWalk">🏃<small>Прогулка</small></button>
+      <button class="act b-shop" id="btnShop">🛒<small>Магазин</small></button>
+    </div>
+  </section>
+
+  <section id="walk" class="hidden">
+    <div id="walkHud">
+      <div class="badge" id="hudDist">📏 0 м</div>
+      <div class="badge" id="hudCoins">🪙 0</div>
+      <div class="grow" style="flex:1"></div>
+      <button class="hbtn" id="btnWalkHome">⏹</button>
+    </div>
+    <canvas id="walkCanvas"></canvas>
+    <div id="walkHint">Тапни в любом месте, чтобы прыгнуть — удерживай для высокого прыжка</div>
+    <div id="walkEnd" class="hidden">
+      <div class="endCard">
+        <h3 id="endTitle">Прогулка окончена</h3>
+        <div class="big" id="endDist">0 м</div>
+        <div id="endCoins" style="font-weight:700"></div>
+        <div id="endRecord" style="color:#c9a227;font-weight:700;display:none">🥇 Новый рекорд!</div>
+        <div class="mrow"><button class="mbtn m-green" id="btnEndHome">Домой</button></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="modalReset" class="modal hidden">
+    <div class="mcard">
+      <h3>🗑 Сбросить всё?</h3>
+      <p>Все достижения будут очищены:</p>
+      <ul class="cl">
+        <li><span>Уровень и опыт 📈</span><span>обнулятся</span></li>
+        <li><span>Монеты 🪙</span><span>обнулятся</span></li>
+        <li><span>Аксессуары 🎩</span><span>исчезнут</span></li>
+        <li><span>Рекорды прогулок 🏆</span><span>сотрутся</span></li>
+        <li><span>Дневник забот 📖</span><span>сотрётся</span></li>
+        <li><span>Показатели Ви 💚</span><span>сбросятся</span></li>
+      </ul>
+      <p>Вернуть всё обратно будет нельзя!</p>
+      <div class="mrow">
+        <button class="mbtn m-red" id="btnResetYes">🗑 Сбросить всё</button>
+        <button class="mbtn m-gray" id="btnResetNo">🚫 Отказаться</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalDiary" class="modal hidden">
+    <div class="mcard">
+      <h3>📖 Дневник забот</h3>
+      <ul class="cl" id="diaryCounters"></ul>
+      <p style="margin-top:10px"><b>Журнал (последние события):</b></p>
+      <div class="dlog" id="diaryLog"></div>
+      <div class="mrow"><button class="mbtn m-close" id="btnDiaryClose">Закрыть</button></div>
+    </div>
+  </div>
+
+  <div id="modalRecs" class="modal hidden">
+    <div class="mcard">
+      <h3>🏆 Рекорды прогулок</h3>
+      <ul class="recs" id="recsList"></ul>
+      <div class="mrow"><button class="mbtn m-close" id="btnRecsClose">Закрыть</button></div>
+    </div>
+  </div>
+
+  <div id="modalShop" class="modal hidden">
+    <div class="mcard">
+      <h3>🛒 Магазин вкусняшек</h3>
+      <ul class="cl" style="list-style:none" id="shopItems"></ul>
+      <div class="mrow"><button class="mbtn m-close" id="btnShopClose">Закрыть</button></div>
+    </div>
+  </div>
+</div>
+<script>
+'use strict';
+/* ================= VEE PET — финальная сборка =================
+   Уголёк, газики, стресс, 100 уровней, дневник, рекорды, сброс, прогулка */
+const OWNER='Уголёк';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const L={
+ greet:['Привет, Уголёк! Я соскучился!','Уголёк, ты пришла! Ура-а-а!','Уголёк, я так тебя ждал!'],
+ hungry:['Уголёк, ну покорми меня, жратеньки охота!','Уголёк, покорми меня плиз, жратеньки охота даече!','Уголёк, я голодный, корми скорее!'],
+ thirsty:['Уголёк, налей водички плиз, а то я совсем сухарик!','Уголёк, пить хочу-у-у!','Уголёк, дай водички, я как пустой чайник!'],
+ bored:['Уголёк, потискай меня, мне скучненько!','Уголёк, поиграй со мной, скучно-о!','Уголёк, мне скукота, потискай меня!'],
+ sleepy:['Уголёк, я хочу спатеньки…','Уголёк, глазки закрываются, уложи меня!','Уголёк, я сонный-предосонный…'],
+ hungrySleep:'Уголёк, я слишком сонный, сначала поспим!',
+ hungryTired:'Уголёк, я слишком голодный, без сил бежать!',
+ feedOK:['Уголёк, ням-ням, вкусненько! Спасибо!','Уголёк, объедение! Спасибо, кормилица!','Уголёк, м-м-м, вкуснятина!'],
+ drinkOK:['Уголёк, буль-буль! Спасибо!','Уголёк, глоток-глоток! Освежился!','Уголёк, водичка холодненькая, вкусно!'],
+ sleepOK:['Уголёк, баю-бай… спатеньки…','Уголёк, я дремлю… не буди…','Уголёк, мне так уютно…'],
+ wakeOK:['Уголёк, доброе утро! Я выспался!','Уголёк, я проснулся! Сеанс встаём!','Уголёк, ура, я снова бодрый!'],
+ petOK:['Хи-хи, щекотно! Спасибо, Уголёк!','Уголёк, я люблю, когда меня тискают!','Уголёк, ещё-ещё потискай!'],
+ tickle:'Хи-хи, Уголёк, щекотно!',
+ tapFart:['Фу-у, Уголёк, веселящие газики пошли — и это ты??','Уголёк, это же твои газики? Ну-ка признавайся!','Уголёк, это ты их запустила?!'],
+ fartAsk:['Уголёк, потри животик, чтобы прошли!','Уголёк, потри мой животик, там бурлит!','Уголёк, животик просит растирания!'],
+ classicFart:'Уголёк, как тебе веселящие газики? Не то что у батьки твоего, громче да?',
+ relief:['Уф-ф, полегчало! Спасибо, Уголёк!','Уголёк, ура, животик легче!','Уголёк, все газики вышли!'],
+ stressOn:['Уголёк, срочно потри животик! Газики совсем взбунтовались!','Уголёк, беда! Газики взяли меня в плен, спасай!'],
+ stressRelief:['Уф-ф! Спасибо, Уголёк! Стресс ушёл!','Уголёк, ты меня спасла! Животик счастлив!'],
+ lvlUp:['Ура! Новый уровень, Уголёк!','Уголёк, я стал ещё круче!','Уголёк, левел-ап! Дай пять!'],
+ accNew:'Уголёк, новый подарок за уровень: ',
+ record:['Уголёк, новый рекорд прогулки!','Уголёк, я чемпион! Новый рекорд!'],
+ reset:['Пока, Уголёк! Всё стёрлось… Начинаем с нуля!','Уголёк, всё чисто! Начинаем сначала!'],
+ resetCancel:'Фух, Уголёк, а я уже испугался! 😅',
+ walkStart:['Уголёк, погнали на прогулку!','Уголёк, бегом за приключениями!'],
+ shopBuy:['Уголёк, какая вкусняшка! Ты лучшая!','Уголёк, спасибо за покупку! М-м-м!','Уголёк, шикарная вкусняшка!'],
+ noCoins:['Уголёк, не хватает монеток…','Уголёк, копилочка пустая!'],
+};
+const ACC=[[5,'🎩','Шляпа'],[10,'🕶️','Очки'],[15,'🧣','Шарф'],[20,'🎧','Наушники'],[25,'🎈','Шарик'],[30,'👑','Корона'],[40,'🏅','Медаль'],[50,'🦸','Плащ героя'],[60,'🚀','Реактивный ранец'],[70,'😇','Нимб'],[80,'🛡️','Щит'],[90,'⚡','Молния'],[100,'🏆','Кубок легенды']];
+const SHOP=[['apple','🍎 Яблочко',10,'Сытость +30'],['juice','🧃 Сок',15,'Вода +40'],['cake','🍰 Торт',30,'Сытость +60, настроение +20'],['waf','✨ Вафли',20,'Настроение +35']];
+const CAP=l=>100+Math.floor(l/10)*20;
+const XPNEED=l=>100+(l-1)*45;
+const MULT=l=>1+(l-1)*0.036;
+function freshS(){return{lv:1,xp:0,coins:20,hunger:80,water:80,mood:80,energy:80,gas:0,consec:0,stress:false,sleeping:false,counts:{feed:0,drink:0,pet:0,sleep:0,rub:0,fart:0,walks:0,days:1},log:[],recs:[],last:Date.now(),born:Date.now()};}
+let S=freshS(), soundOn=true, uiHidden=false;
+try{const r=localStorage.getItem('vee_state');if(r){S=Object.assign(freshS(),JSON.parse(r));S.counts=Object.assign(freshS().counts,S.counts||{});}}catch(e){}
+function saveS(){S.last=Date.now();try{localStorage.setItem('vee_state',JSON.stringify(S));}catch(e){}}
+try{soundOn=localStorage.getItem('vee_sound')!=='0';}catch(e){}
+(function offline(){const h=(Date.now()-(S.last||Date.now()))/36e5;if(h>0.1){S.hunger=clamp(S.hunger-h*1.2,0,100);S.water=clamp(S.water-h*1.4,0,100);S.mood=clamp(S.mood-h*0.8,0,100);S.energy=clamp(S.energy+(S.sleeping?h*25:-h*0.6),0,100);}})();
+/* ---------- речь и звук ---------- */
+let bubTmr=null;
+function say(text,opt){opt=opt||{};const b=$('bubble');b.textContent=text;b.classList.remove('hidden');clearTimeout(bubTmr);bubTmr=setTimeout(()=>b.classList.add('hidden'),Math.max(2600,text.length*70));
+ if(opt.voice!==false&&soundOn)try{const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';u.pitch=1.8;u.rate=1.06;u.volume=0.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+let AC=null;function ac(){if(!AC)try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}return AC;}
+function tone(f,d,type,v,slide){try{const c=ac();if(!c)return;if(c.state==='suspended')try{c.resume();}catch(e){}const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,c.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(slide,c.currentTime+d);g.gain.setValueAtTime(v||0.12,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d);}catch(e){}}
+function fartSnd(big){try{const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(big?55:75,c.currentTime);o.frequency.exponentialRampToValueAtTime(big?26:42,c.currentTime+(big?0.5:0.28));o.connect(g);g.gain.setValueAtTime(big?0.22:0.14,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+(big?0.55:0.32));o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+(big?0.6:0.36));}catch(e){}}
+function jumpSnd(){tone(340,0.14,'square',0.08,620);}
+function coinSnd(){tone(880,0.09,'sine',0.1,1320);setTimeout(()=>tone(1320,0.12,'sine',0.08),70);}
+function sadSnd(){tone(220,0.4,'triangle',0.12,90);}
+function winSnd(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.18,'sine',0.12),i*120));}
+/* ---------- частицы ---------- */
+function particles(str,n){const stage=$('pet');for(let i=0;i<n;i++){const d=document.createElement('div');d.className='part';d.textContent=pick(str);d.style.left=(50+rnd(90)-30)+'px';d.style.top=(120+rnd(90))+'px';stage.appendChild(d);setTimeout(()=>d.remove(),1650);}}
+/* ---------- UI ---------- */
+function render(){const cap=CAP(S.lv);
+ $('lvlBadge').textContent='Ур. '+S.lv+' ('+S.xp+'/'+XPNEED(S.lv)+')';
+ $('coinBadge').textContent='🪙 '+S.coins;
+ $('barHunger').firstElementChild.style.width=S.hunger+'%';
+ $('barWater').firstElementChild.style.width=S.water+'%';
+ $('barMood').firstElementChild.style.width=S.mood+'%';
+ $('barEnergy').firstElementChild.style.width=S.energy+'%';
+ $('gasRow').classList.toggle('on',S.gas>0||S.stress);
+ $('barGas').firstElementChild.style.width=S.gas+'%';
+ $('stressRow').classList.toggle('on',S.stress);
+ $('zzz').classList.toggle('hidden',!S.sleeping);
+ const pet=$('pet');pet.classList.toggle('sleeping',S.sleeping);
+ pet.classList.toggle('grumpy',S.stress);
+ pet.classList.toggle('sad',S.mood<30&&!S.stress);
+ let acc='';for(const a of ACC){if(S.lv>=a[0])acc+='<div class="acc a-'+a[0]+'">'+a[1]+'</div>';}
+ $('accBox').innerHTML=acc;
+ $('btnSleep').innerHTML=S.sleeping?'☀️<small>Разбудить</small>':'💤<small>Спать</small>';
+}
+function addLog(t){S.log.unshift(new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+' — '+t);S.log=S.log.slice(0,40);}
+function gainXP(v){v=Math.floor(v*(S.stress?0.5:1));S.xp+=v;let up=false;
+ while(S.xp>=XPNEED(S.lv)){S.xp-=XPNEED(S.lv);S.lv++;S.coins+=10+S.lv*2;up=true;
+  for(const a of ACC){if(a[0]===S.lv){S.coins+=(a[0]===100?5000:200);say(L.accNew+a[1]+' '+a[2]+'!',{voice:true});winSnd();addLog('Получен аксессуар: '+a[1]);}}
+ }
+ if(up){say(pick(L.lvlUp));winSnd();addLog('Достигнут уровень '+S.lv);}
+}
+/* ---------- газики ---------- */
+let lastTapFart=0;
+function fart(big,fromTap){if(WK)return; // на прогулке не пукаем
+ S.gas=clamp(S.gas+(big?15:9),0,100);S.consec++;S.counts.fart++;addLog(big?'Большой пук 💨':'Пук 💨');
+ fartSnd(big);particles(['💨','💨','🤢'],big?6:3);
+ const w=$('petWrap');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');
+ let ph=rnd(2)?L.classicFart:pick(L.tapFart);say(ph);
+ if(S.gas>22&&!S.stress)setTimeout(()=>{if(!S.stress)say(pick(L.fartAsk));},1500);
+ if(S.consec>=3&&!S.stress)setTimeout(()=>{if(S.consec>=3&&!S.stress){S.stress=true;addLog('⚠️ Газовый стресс!');sadSnd();say(pick(L.stressOn));render();saveS();}},2600);
+ render();saveS();
+}
+function rubBelly(){S.counts.rub++;S.gas=clamp(S.gas-30,0,100);S.consec=0;addLog('Растирание животика 🤲');
+ if(S.stress){S.stress=false;S.mood=clamp(S.mood+12,0,CAP(S.lv));gainXP(8);say(pick(L.stressRelief));particles(['💚','✨'],5);}
+ else{S.mood=clamp(S.mood+6,0,CAP(S.lv));gainXP(4);say(pick(L.relief));particles(['💚'],3);}
+ winSnd();render();saveS();
+}
+/* ---------- действия ---------- */
+function feed(){if(S.sleeping){say('Уголёк, я сплю… сначала разбуди!');return;}
+ S.hunger=clamp(S.hunger+30,0,CAP(S.lv));S.counts.feed++;addLog('Кормление 🍎');gainXP(6);
+ $('petWrap').classList.remove('chew');void $('petWrap').offsetWidth;$('petWrap').classList.add('chew');
+ particles(['🍎','🍪','💚'],4);tone(300,0.2,'sine',0.1,180);say(pick(L.feedOK));
+ if(Math.random()<0.45)setTimeout(()=>fart(true,false),1200);
+ render();saveS();}
+function drink(){if(S.sleeping){say('Уголёк, я сплю… сначала разбуди!');return;}
+ S.water=clamp(S.water+30,0,CAP(S.lv));S.counts.drink++;addLog('Поение 💧');gainXP(4);
+ particles(['💧'],4);tone(520,0.18,'sine',0.08,760);say(pick(L.drinkOK));render();saveS();}
+function petTap(){const now=Date.now();if(S.sleeping){say(L.tickle,{voice:soundOn});return;}
+ if(now-lastTapFart<1400)return;lastTapFart=now;
+ S.mood=clamp(S.mood+2,0,CAP(S.lv));S.counts.pet++;gainXP(1);
+ const w=$('petWrap');w.classList.remove('hop');void w.offsetWidth;w.classList.add('hop');
+ fart(false,true);addLog('Поглаживание 🤗');render();saveS();}
+function toggleSleep(){if(S.sleeping){S.sleeping=false;S.counts.sleep++;addLog('Пробуждение ☀️');say(pick(L.wakeOK));gainXP(2);}
+ else if(S.energy>90){say('Уголёк, я и так бодрый, как огурчик!');return;}
+ else{S.sleeping=true;S.counts.sleep++;addLog('Укладывание спать 💤');say(pick(L.sleepOK));}
+ render();saveS();}
+function petTouch(v){S.mood=clamp(S.mood+v,0,CAP(S.lv));}
+/* ---------- магазин ---------- */
+function buy(id){const it=SHOP.find(x=>x[0]===id);if(!it)return;
+ if(S.coins<it[2]){say(pick(L.noCoins));sadSnd();return;}
+ S.coins-=it[2];
+ if(id==='apple')S.hunger=clamp(S.hunger+30,0,CAP(S.lv));
+ if(id==='juice')S.water=clamp(S.water+40,0,CAP(S.lv));
+ if(id==='cake'){S.hunger=clamp(S.hunger+60,0,CAP(S.lv));S.mood=clamp(S.mood+20,0,CAP(S.lv));}
+ if(id==='waf')S.mood=clamp(S.mood+35,0,CAP(S.lv));
+ if(rnd(10)<4)setTimeout(()=>fart(true,false),1100);
+ gainXP(5);addLog('Покупка: '+it[1]);say(pick(L.shopBuy));winSnd();render();saveS();}
+function renderShop(){$('shopItems').innerHTML=SHOP.map(it=>'<li class="shop-item"><div><div class="nm">'+it[1]+'</div><div class="fx">'+it[3]+'</div></div><button class="buy" data-id="'+it[0]+'" '+(S.coins<it[2]?'disabled':'')+'>'+it[2]+' 🪙</button></li>').join('');}
+/* ---------- дневник и рекорды ---------- */
+function openDiary(){const c=S.counts;
+ $('diaryCounters').innerHTML=[['Кормлений',c.feed],['Поений',c.drink],['Поглаживаний',c.pet],['Снов',c.sleep],['Растираний животика',c.rub],['Пуков 💨',c.fart],['Прогулок',c.walks],['Дней вместе',c.days]].map(x=>'<li><span>'+x[0]+'</span><span>'+x[1]+'</span></li>').join('');
+ $('diaryLog').innerHTML=(S.log.length?S.log.slice(0,40):['Пока пусто — заботься о Ви!']).map(t=>'<div>'+t+'</div>').join('');
+ $('modalDiary').classList.remove('hidden');}
+function openRecs(){const r=(S.recs||[]).slice().sort((a,b)=>b.d-a.d).slice(0,10);
+ const medals=['🥇','🥈','🥉'];
+ $('recsList').innerHTML=r.length?r.map((x,i)=>'<li><span class="m">'+(medals[i]||'🏅')+'</span><span><b>'+x.d+' м</b> · 🪙 '+x.c+'</span><span class="d">'+x.date+'</span></li>').join(''):'<li><span>Пока нет рекордов — сходи на прогулку! 🏃</span></li>';
+ $('modalRecs').classList.remove('hidden');}
+/* ---------- сброс ---------- */
+function doReset(){try{localStorage.removeItem('vee_state');}catch(e){}
+ try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.indexOf('vee_not_')===0)localStorage.removeItem(k);}}catch(e){}
+ const so=soundOn;S=freshS();soundOn=so;addLog('Сброс прогресса');saveS();
+ $('modalReset').classList.add('hidden');render();say(pick(L.reset));winSnd();}
+/* ---------- таймеры ---------- */
+setInterval(function(){ if(uiHidden)return;
+ if(S.sleeping){S.energy=clamp(S.energy+(S.lv>=7?12:8),0,CAP(S.lv));
+  if(S.energy>=CAP(S.lv)){S.sleeping=false;say(pick(L.wakeOK));gainXP(2);addLog('Сам проснулся ☀️');}
+ }else{S.hunger=clamp(S.hunger-0.5,0,100);S.water=clamp(S.water-0.45,0,100);
+  S.mood=clamp(S.mood-(S.stress?0.6:0.2),0,100);S.energy=clamp(S.energy-0.3,0,100);
+  if(Math.random()<0.25&&S.gas>5)fart(false,false);
+ }render();saveS();},10000);
+setInterval(function(){ if(uiHidden||S.sleeping)return;
+ const low=[['hungry',S.hunger,()=>pick(L.hungry)],['thirsty',S.water,()=>pick(L.thirsty)],['bored',S.mood,()=>pick(L.bored)],['sleepy',S.energy,()=>pick(L.sleepy)]].filter(x=>x[1]<40).sort((a,b)=>a[1]-b[1]);
+ if(low.length){const k=low[0][0],txt=low[0][2]();say(txt);pushNeed(k,txt);}
+},45000);
+setInterval(function(){const d=new Date();const key='vee_day_'+d.toDateString();
+ try{if(!localStorage.getItem(key)){localStorage.setItem(key,'1');const y=S.counts.days;S.counts.days=y+1;addLog('Новый день вместе! 🌞');saveS();}}catch(e){}},60000);
+/* ---------- пуш-уведомления ---------- */
+function pushNeed(kind,text){if(!('serviceWorker' in navigator)||!('Notification' in window))return;
+ if(Notification.permission!=='granted')return;
+ try{const key='vee_not_'+kind;if(localStorage.getItem(key)&&Date.now()-(+localStorage.getItem(key))<18e5)return;
+  localStorage.setItem(key,String(Date.now()));
+  navigator.serviceWorker.getRegistration().then(reg=>{if(reg)reg.showNotification('Vee просит заботы 🐾',{body:text,icon:'icon192.png',tag:kind});});}catch(e){}}
+</script>
+<script>
+'use strict';
+/* ================= ПРОГУЛКА ================= */
+const WRAP=$('walk'),CV=$('walkCanvas'),CTX=CV.getContext('2d');
+const H=420,GROUND=360,PX=70,PW=34,PH=44;
+let WK=null,lastT=0;
+function startWalk(){if(S.energy<15){say(L.hungryTired);sadSnd();return;}
+ uiHidden=true;WRAP.classList.remove('hidden');$('walkEnd').classList.add('hidden');
+ WK={dist:0,py:0,vy:0,onG:true,gT:0,hold:false,buf:0,obs:[],gems:[],next:700,spd:125,over:false,take:0,lastTap:0,clouds:[{x:40,y:60,s:1.2},{x:260,y:100,s:0.9},{x:480,y:45,s:1.4}]};
+ sizeWalk();say(pick(L.walkStart),{voice:soundOn});jumpSnd();
+ requestAnimationFrame(loop);}
+function sizeWalk(){try{const r=CV.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(2,window.devicePixelRatio||1);
+ CV.width=Math.round(r.width*dpr);CV.height=Math.round(r.height*dpr);
+ WK.cw=r.width;WK.ch=r.height;WK.scale=r.height/H;WK._dpr=dpr;}catch(e){}}
+function tapWalk(e){if(!WK||WK.over)return;if(e&&e.target&&e.target.closest&&e.target.closest('#walkHud,#walkEnd,#walkHint'))return;const now=Date.now();if(now-WK.lastTap<220)return;WK.lastTap=now;
+ WK.buf=140;WK.hold=true;try{ac()&&ac().resume&&ac().resume();}catch(err){}}
+function relWalk(){if(WK)WK.hold=false;}
+function walkInput(){WRAP.addEventListener('pointerdown',tapWalk);WRAP.addEventListener('touchstart',tapWalk,{passive:true});
+ ['pointerup','pointercancel','pointerleave'].forEach(ev=>WRAP.addEventListener(ev,relWalk));
+ document.addEventListener('touchend',function(e){if(WK&&!WK.over&&WRAP.contains(e.target))relWalk();},{passive:true});}
+function loop(t){if(!WK)return;
+ const dt=clamp((t-lastT)/1000,0,0.05);lastT=t;
+ dt2=dt;
+ try{update(dt,t);}catch(e){}
+ if(!WK||WK.over)return;
+ try{draw();}catch(e){/* защита кадра */}
+ requestAnimationFrame(loop);}
+function update(dt,t){if(!sizeOK()){sizeWalk();if(!sizeOK())return;}
+ WK.spd=105+Math.min(35,WK.dist*0.2);
+ WK.dist+=WK.spd*dt/30;
+ WK.next-=WK.spd*dt;
+ if(WK.next<=0){const gap=420+rnd(281);const h=22+rnd(19);const ox=WK.cw/WK.scale+40;
+  WK.obs.push({x:ox,h:h});
+  if(Math.random()<0.8){const hi=Math.random()<0.3;WK.gems.push({x:ox+gap/2,y:hi?130:55,got:false});}
+  WK.next=gap;}
+ for(let i=WK.obs.length-1;i>=0;i--){const o=WK.obs[i];o.x-=WK.spd*dt;if(o.x<-60)WK.obs.splice(i,1);}
+ for(let i=WK.gems.length-1;i>=0;i--){const c=WK.gems[i];c.x-=WK.spd*dt;if(c.x<-60)WK.gems.splice(i,1);
+  else if(!c.got){const pcy=GROUND-WK.py-22;
+   if(Math.abs(PX-c.x)<34&&Math.abs(pcy-(GROUND-c.y))<62){c.got=true;WK.take++;coinSnd();}}}
+ /* прыжок: буфер + койот-тайм */
+ if(WK.buf>0)WK.buf-=dt*1000;
+ if((WK.onG||t-WK.gT<110)&&WK.buf>0){WK.vy=-860;WK.onG=false;WK.gT=t;WK.buf=0;jumpSnd();}
+ if(!WK.onG){WK.vy+=(WK.hold&&WK.vy<0?1300:2200)*dt;WK.py-=WK.vy*dt;
+  if(WK.py<=0){WK.py=0;WK.vy=0;WK.onG=true;}}
+ /* столкновения */
+ for(const o of WK.obs){if(o.x+2< PX+10&&o.x+26>PX-10&&WK.py<o.h-8){endWalk(false);return;}}
+ $('hudDist').textContent='📏 '+Math.floor(WK.dist)+' м';
+ $('hudCoins').textContent='🪙 '+WK.take;
+ if(WK.dist>=200)endWalk(true);}
+function sizeOK(){return WK&&WK.cw>0&&WK.ch>0;}
+function draw(){const c=CTX,sc=WK.scale;c.save();c.setTransform(WK._dpr||1,0,0,WK._dpr||1,0,0);
+ /* небо */
+ const g=c.createLinearGradient(0,0,0,GROUND*sc);g.addColorStop(0,'#7ec2f2');g.addColorStop(1,'#bde9d2');c.fillStyle=g;c.fillRect(0,0,WK.cw,GROUND*sc);
+ /* солнце */c.fillStyle='#ffe066';c.beginPath();c.arc(WK.cw-52,46,20,0,Math.PI*2);c.fill();
+ /* облака */c.fillStyle='rgba(255,255,255,.9)';for(const cl of WK.clouds){cl.x-=WK.spd*dt2;const cx=((cl.x% (WK.cw+160))+WK.cw+160)%(WK.cw+160)-80;
+  c.beginPath();c.ellipse(cx,cl.y*sc,26*cl.s,14*cl.s,0,0,Math.PI*2);c.ellipse(cx+20*cl.s,cl.y*sc+4,18*cl.s,11*cl.s,0,0,Math.PI*2);c.fill();}
+ /* холмы (7 аргументов!) */c.fillStyle='#9fd97f';
+ c.beginPath();c.ellipse((( -WK.dist*1.2)%(WK.cw+300)+WK.cw+300)%(WK.cw+300)-120,GROUND*sc-6,150,64,0,0,Math.PI*2);c.fill();
+ c.beginPath();c.ellipse((( -WK.dist*0.7)%(WK.cw+300)+WK.cw+300)%(WK.cw+300)+90,GROUND*sc-4,120,48,0,0,Math.PI*2);c.fill();
+ /* трава и дорога */c.fillStyle='#7ec850';c.fillRect(0,GROUND*sc,WK.cw,WK.ch-GROUND*sc);
+ c.fillStyle='#5c5c5c';c.fillRect(0,(GROUND-14)*sc,WK.cw,26*sc);
+ c.fillStyle='#ffd94d';const dash=38;const off=(-WK.dist*30*sc)%dash*2;for(let x=-2*dash+off;x<WK.cw;x+=dash*2){c.fillRect(x,(GROUND-3)*sc,dash,4*sc);}
+ /* препятствия */c.fillStyle='#c62828';c.strokeStyle='#8e1b1b';c.lineWidth=2;
+ for(const o of WK.obs){const x=o.x*sc,hh=o.h*sc;c.fillRect(x,(GROUND-o.h)*sc,28*sc,hh);c.strokeRect(x,(GROUND-o.h)*sc,28*sc,hh);
+  c.fillStyle='#fff';c.fillRect(x+4*sc,(GROUND-o.h+5)*sc,6*sc,5*sc);c.fillStyle='#c62828';}
+ /* монетки */c.fillStyle='#f5c542';c.strokeStyle='#b8860b';for(const gm of WK.gems){if(gm.got)continue;
+  const x=gm.x*sc;const yy=(GROUND-gm.y)*sc;
+  c.beginPath();c.arc(x,yy,10*sc,0,Math.PI*2);c.fill();c.stroke();
+  c.fillStyle='#8a5a00';c.font=(12*sc)+'px sans-serif';c.textAlign='center';c.fillText('$',x,yy+4*sc);c.fillStyle='#f5c542';}
+ /* тень */const shScale=clamp(1-WK.py/240,0.35,1);c.fillStyle='rgba(0,0,0,.25)';
+ c.beginPath();c.ellipse(PX*sc,(GROUND+6)*sc,26*sc*shScale,6*sc*shScale,0,0,Math.PI*2);c.fill();
+ /* ВИ — поверх препятствий */drawVee(c,sc);
+ c.restore();}
+function drawVee(c,sc){const x=PX*sc,base=(GROUND-WK.py)*sc;const run=WK.onG?Math.sin(performance.now()/90)*4:2;
+ /* тело */c.fillStyle='#2ea043';rr(c,x-17,base-42,34,26,10);c.fill();
+ /* ноги */c.fillStyle='#2ea043';c.fillRect(x-13,base-20,7,12+run);c.fillRect(x+6,base-20,7,12-run);
+ c.fillStyle='#5c3a1a';rr(c,x-16,base-10+run*0.3,13,7,4);c.fill();rr(c,x+3,base-10-run*0.3,13,7,4);c.fill();
+ /* лапки */c.fillStyle='#2ea043';rr(c,x-24,base-38+run,8,18,4);c.fill();rr(c,x+16,base-38-run,8,18,4);c.fill();
+ /* голова-тв */c.fillStyle='#262b34';rr(c,x-19,base-86,38,34,8);c.fill();
+ c.fillStyle='#0b1a24';rr(c,x-15,base-83,30,24,6);c.fill();
+ c.fillStyle='#fff';c.beginPath();c.arc(x-7,base-73,3.6,0,Math.PI*2);c.arc(x+7,base-73,3.6,0,Math.PI*2);c.fill();
+ c.fillStyle='#0c3f5e';c.beginPath();c.arc(x-7,base-72.5,1.8,0,Math.PI*2);c.arc(x+7,base-72.5,1.8,0,Math.PI*2);c.fill();
+ /* рот */c.strokeStyle='#67e8f9';c.lineWidth=2;c.beginPath();c.arc(x,base-64,5,0.15*Math.PI,0.85*Math.PI);c.stroke();
+ /* антенны */c.strokeStyle='#4caf50';c.lineWidth=2.4;
+ c.beginPath();c.moveTo(x-8,base-86);c.lineTo(x-12,base-96);c.stroke();
+ c.beginPath();c.moveTo(x+8,base-86);c.lineTo(x+12,base-96);c.stroke();
+ c.fillStyle='#7dff7d';c.beginPath();c.arc(x-12,base-99,3.4,0,Math.PI*2);c.arc(x+12,base-99,3.4,0,Math.PI*2);c.fill();}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+let dt2=0.016;
+function endWalk(finish){if(!WK||WK.over)return;WK.over=true;
+ const dist=Math.max(0,Math.floor(WK.dist));
+ const per=S.lv>=9?2:1;const earned=Math.floor(dist*MULT(S.lv))+WK.take*per*Math.ceil(MULT(S.lv));
+ S.coins+=earned;S.counts.walks++;gainXP(Math.floor(dist*0.6));
+ S.energy=clamp(S.energy-25,5,100);S.hunger=clamp(S.hunger-15,0,100);S.water=clamp(S.water-15,0,100);
+ S.mood=clamp(S.mood+10,0,CAP(S.lv));
+ const date=new Date().toLocaleDateString('ru');
+ const best=S.recs&&S.recs.length?Math.max.apply(null,S.recs.map(function(r){return r.d;})):0;
+ const rec=dist>=10&&dist>best;
+ if(rec)S.recs.push({d:dist,c:earned,date:date});
+ addLog(finish?'Прогулка: '+dist+' м':'Прогулка прервана: '+dist+' м');
+ S.recs=S.recs.slice().sort((a,b)=>b.d-a.d).slice(0,10);
+ saveS();
+ $('endTitle').textContent=finish?'Прогулка окончена! 🎉':'Ви споткнулся! 💫';
+ $('endDist').textContent=dist+' м';
+ $('endCoins').textContent='+ '+earned+' 🪙';
+ $('endRecord').style.display=rec?'block':'none';
+ $('walkEnd').classList.remove('hidden');
+ if(finish){winSnd();if(rec)setTimeout(()=>say(pick(L.record)),900);else setTimeout(()=>say('Уголёк, отличная прогулка!'),900);}
+ else sadSnd();
+ WK=null;uiHidden=false;}
+function goHome(){WRAP.classList.add('hidden');uiHidden=false;render();}
+window.addEventListener('resize',function(){if(WK)sizeWalk();});
+window.addEventListener('contextmenu',function(e){if(WK)e.preventDefault();});
+/* ================= ЗАПУСК ================= */
+walkInput();
+$('btnFeed').onclick=()=>{if(S.stress)setTimeout(()=>say(pick(L.fartAsk)),1800);feed();};
+$('btnDrink').onclick=drink;
+$('btnPet').onclick=petTap;
+$('btnSleep').onclick=toggleSleep;
+$('btnWalk').onclick=startWalk;
+$('btnShop').onclick=()=>{renderShop();$('modalShop').classList.remove('hidden');};
+$('btnShopClose').onclick=()=>$('modalShop').classList.add('hidden');
+$('shopItems').addEventListener('click',e=>{const b=e.target.closest('.buy');if(b)buy(b.dataset.id);});
+$('btnDiary').onclick=openDiary;$('btnDiaryClose').onclick=()=>$('modalDiary').classList.add('hidden');
+$('btnRecs').onclick=openRecs;$('btnRecsClose').onclick=()=>$('modalRecs').classList.add('hidden');
+$('btnReset').onclick=()=>$('modalReset').classList.remove('hidden');
+$('btnResetYes').onclick=doReset;$('btnResetNo').onclick=()=>{$('modalReset').classList.add('hidden');say(L.resetCancel);};
+$('btnSound').onclick=function(){soundOn=!soundOn;this.textContent=soundOn?'🔊':'🔇';try{localStorage.setItem('vee_sound',soundOn?'1':'0');}catch(e){}if(soundOn)tone(660,0.12,'sine',0.1);};
+$('btnSound').textContent=soundOn?'🔊':'🔇';
+$('btnWalkHome').onclick=()=>endWalk(false);
+$('btnEndHome').onclick=goHome;
+/* тап и растирание животика */
+(function(){let down=false,accX=0,lastX=0;
+ const pet=$('pet');
+ pet.addEventListener('pointerdown',e=>{down=true;accX=0;lastX=e.clientX;petTap();});
+ pet.addEventListener('pointermove',e=>{if(!down)return;accX+=Math.abs(e.clientX-lastX);lastX=e.clientX;
+  if(accX>=260&&!WK){down=false;rubBelly();}});
+ ['pointerup','pointercancel','pointerleave'].forEach(ev=>pet.addEventListener(ev,()=>{down=false;}));
+ pet.addEventListener('touchstart',e=>{if(!down){down=true;accX=0;lastX=e.touches[0].clientX;petTap();}},{passive:true});
+ pet.addEventListener('touchmove',e=>{if(!down)return;accX+=Math.abs(e.touches[0].clientX-lastX);lastX=e.touches[0].clientX;
+  if(accX>=260&&!WK){down=false;rubBelly();}},{passive:true});
+ pet.addEventListener('touchend',()=>{down=false;});
+})();
+/* глаза следят за пальцем */
+document.addEventListener('pointermove',function(e){const scr=$('screen');const r=scr.getBoundingClientRect();
+ const dx=clamp((e.clientX-(r.left+r.width/2))/r.width,-0.35,0.35);const dy=clamp((e.clientY-(r.top+r.height/2))/r.height,-0.3,0.3);
+ document.querySelectorAll('.pupil').forEach(p=>p.style.transform='translate('+dx*10+'px,'+dy*8+'px)');},{passive:true});
+/* моргание */
+setInterval(function(){const pet=$('pet');pet.classList.add('blink');setTimeout(()=>pet.classList.remove('blink'),130);},3800);
+/* вход: приветствие */
+setTimeout(()=>say(pick(L.greet)),700);
+render();
+/* PWA */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+ navigator.serviceWorker.register('sw.js?v=5').catch(()=>{});
+ var hadC=navigator.serviceWorker.controller!==null,rel1=false;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadC&&!rel1){rel1=true;setTimeout(function(){location.reload();},300);}});}
+function askNotif(){if('Notification' in window&&Notification.permission==='default'){try{Notification.requestPermission();}catch(e){}}}
+document.addEventListener('click',askNotif,{once:true});
+</script>
+</body>
+</html>
